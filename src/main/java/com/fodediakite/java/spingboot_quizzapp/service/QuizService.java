@@ -14,6 +14,7 @@ import com.fodediakite.java.spingboot_quizzapp.dao.QuizDao;
 import com.fodediakite.java.spingboot_quizzapp.model.Question;
 import com.fodediakite.java.spingboot_quizzapp.model.QuestionWrapper;
 import com.fodediakite.java.spingboot_quizzapp.model.Quiz;
+import com.fodediakite.java.spingboot_quizzapp.model.Response;
 
 @Service
 public class QuizService {
@@ -48,5 +49,21 @@ public class QuizService {
         }
 
         return new ResponseEntity<>(questionForUser, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Integer> calculateResult(Integer id, List<Response> response) {
+        Quiz quiz = quizDao.findById(id).get();
+        List<Question> questions = quiz.getQuestions();
+        int score = 0;
+        int i = 0;
+
+        for (Response res : response) {
+            if (res.getResponse().equals(questions.get(i).getRightAnswer())) {
+                score++;
+            }
+
+            i++;
+        }
+        return new ResponseEntity<>(score, HttpStatus.OK);
     }
 }
